@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TNM Malawi Quick Loan</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>TNM Malawi Quick Loan</h1>
+      <p>Fast MWK Loan Calculator & Instant Processing</p>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div class="body">
+      <!-- STEP 1: ADJUST LOAN TUNER -->
+      <div id="step-1" class="step active">
+        <div class="step-title">1. Tune Your Loan</div>
+        <div class="step-sub">Slide the tuner to select the amount you want in Malawi Kwacha.</div>
+
+        <div class="tuner-card">
+          <div class="tuner-label">Selected Loan Amount</div>
+          <div class="tuner-amount" id="tuner-display">MK 50,000</div>
+          <input type="range" id="loan-tuner" min="10000" max="500000" step="5000" value="50000" oninput="updateTuner()" />
+          <div class="range-bounds">
+            <span>MK 10,000</span>
+            <span>MK 500,000</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="loan-term">Repayment Period</label>
+          <select id="loan-term" onchange="updateTuner()">
+            <option value="1" data-rate="0.10">1 Month (10% Interest)</option>
+            <option value="2" data-rate="0.18">2 Months (18% Total Interest)</option>
+            <option value="3" data-rate="0.25">3 Months (25% Total Interest)</option>
+            <option value="6" data-rate="0.45">6 Months (45% Total Interest)</option>
+          </select>
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-row">
+            <span>Principal:</span>
+            <span id="calc-principal">MK 50,000</span>
+          </div>
+          <div class="summary-row">
+            <span>Interest & Fee:</span>
+            <span id="calc-interest">MK 5,000</span>
+          </div>
+          <div class="summary-row">
+            <span>Monthly Installment:</span>
+            <span id="calc-monthly">MK 55,000</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total Repayment:</span>
+            <span id="calc-total">MK 55,000</span>
+          </div>
+        </div>
+
+        <button class="btn" onclick="goToDetails()">Next</button>
+      </div>
+
+      <!-- STEP 2: ENTER NAMES & TNM PHONE NUMBER -->
+      <div id="step-2" class="step">
+        <div class="step-title">2. Your Details</div>
+        <div class="step-sub">Enter your full name and active TNM Malawi phone number.</div>
+
+        <div class="form-group">
+          <label for="full-name">Full Names</label>
+          <input type="text" id="full-name" placeholder="e.g. Chimwemwe Banda" />
+          <div id="name-error" class="error-msg">Please enter your full names.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="tnm-number">TNM Phone Number</label>
+          <input type="tel" id="tnm-number" placeholder="e.g. 0888 123 456 or +265 888 123 456" />
+          <div class="hint">Accepted TNM prefixes: 088 or 084 (+265 88 / +265 84)</div>
+          <div id="phone-error" class="error-msg">Enter a valid TNM Malawi number (088 or 084).</div>
+        </div>
+
+        <button class="btn" onclick="goToConfirm()">Next</button>
+        <button class="btn btn-secondary" onclick="showStep(1)">Back</button>
+      </div>
+
+      <!-- STEP 3: CONFIRM APPLICATION -->
+      <div id="step-3" class="step">
+        <div class="step-title">3. Confirm Your Application</div>
+        <div class="step-sub">Please check whether all details below are correct before proceeding.</div>
+
+        <div class="summary-box">
+          <div class="summary-row">
+            <span>Full Names:</span>
+            <strong id="confirm-name">—</strong>
+          </div>
+          <div class="summary-row">
+            <span>TNM Number:</span>
+            <strong id="confirm-phone">—</strong>
+          </div>
+          <div class="summary-row">
+            <span>Loan Amount:</span>
+            <span id="confirm-principal">—</span>
+          </div>
+          <div class="summary-row">
+            <span>Repayment Period:</span>
+            <span id="confirm-term">—</span>
+          </div>
+          <div class="summary-row">
+            <span>Monthly Installment:</span>
+            <span id="confirm-monthly">—</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total Repayment:</span>
+            <span id="confirm-total">—</span>
+          </div>
+        </div>
+
+        <button class="btn" onclick="goToPin()">Next (Details Are Correct)</button>
+        <button class="btn btn-secondary" onclick="showStep(2)">Edit Details</button>
+      </div>
+
+      <!-- STEP 4: ENTER 4-DIGIT PIN -->
+      <div id="step-4" class="step">
+        <div class="step-title">4. Enter Your 4-Digit PIN</div>
+        <div class="step-sub">Enter your 4-digit PIN to submit your application for admin approval.</div>
+
+        <div class="form-group">
+          <label for="pin-input">4-Digit PIN</label>
+          <input type="password" id="pin-input" class="code-input" inputmode="numeric" maxlength="4" placeholder="••••" />
+          <div id="pin-error" class="error-msg">Please enter a valid 4-digit numeric PIN.</div>
+        </div>
+
+        <div id="submit-error" class="error-msg" style="margin-bottom: 10px;"></div>
+        <button class="btn" id="pin-submit-btn" onclick="submitWithPin()">Submit PIN</button>
+        <button class="btn btn-secondary" onclick="showStep(3)">Back</button>
+      </div>
+
+      <!-- STEP 5: WAIT FOR ADMIN APPROVAL -->
+      <div id="step-5" class="step">
+        <div class="waiting-box">
+          <div class="spinner"></div>
+          <div class="step-title">Waiting for Admin Approval</div>
+          <p class="step-sub" style="margin-top: 8px;">
+            Your application (<strong id="waiting-ref">MWK-...</strong>) has been sent.<br />
+            Please stay on this screen. Once approved, you will be prompted to enter your <strong>6-digit OTP</strong>.
+          </p>
+          <div id="dev-helper-box" class="dev-box"></div>
+        </div>
+      </div>
+
+      <!-- STEP 6: ENTER 6-DIGIT OTP -->
+      <div id="step-6" class="step">
+        <div class="step-title">6. Enter 6-Digit OTP</div>
+        <div class="step-sub" id="otp-prompt-text">
+          Admin approved your request! Enter the 6-digit OTP code to complete your loan.
+        </div>
+
+        <div class="form-group">
+          <label for="otp-input">6-Digit OTP Code</label>
+          <input type="text" id="otp-input" class="code-input" inputmode="numeric" maxlength="6" placeholder="000000" />
+          <div id="otp-error" class="error-msg">Please enter the 6-digit OTP code.</div>
+        </div>
+
+        <button class="btn" id="otp-verify-btn" onclick="submitOtp()">Verify 6-Digit OTP</button>
+      </div>
+
+      <!-- STEP 7: COMPLETED -->
+      <div id="step-7" class="step">
+        <div class="waiting-box">
+          <div class="success-icon">✓</div>
+          <div class="step-title">Application Approved & Verified</div>
+          <p class="step-sub" id="final-message" style="margin-top: 8px;">
+            Your loan application is complete.
+          </p>
+          <button class="btn" onclick="resetPortal()">Apply Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+              </html>
+              
